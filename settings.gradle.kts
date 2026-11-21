@@ -24,4 +24,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "HerTrail"
 include(":app")
- 
