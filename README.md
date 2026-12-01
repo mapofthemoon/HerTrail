@@ -129,3 +129,17 @@ For this assignment, I implemented:
 - Progress tracking and completed hike history
 
 The application is currently focused on offline hiking planning. Online group hikes and live weather are not part of this version.
+
+## HW4: Weather REST API
+
+I added a seven-day weather forecast for Almaty to HerTrail using Retrofit and Open-Meteo. The response is mapped into Kotlin data classes and passed through a Repository and ViewModel. I use coroutines for asynchronous requests and StateFlow for Loading, Success, and Error states. The Weather screen displays daily forecasts with LazyColumn and provides Refresh and Retry buttons. No API key is required for this example.
+
+API: https://open-meteo.com/en/docs
+
+## Screenshots
+
+![weather](screenshots/weather.png)
+
+![refresh](screenshots/refresh.png)
+
+![Weather without internet](screenshots/noconnection.png)

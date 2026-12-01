@@ -5,7 +5,6 @@ import com.example.hertrail.data.HikeEntity
 import com.example.hertrail.data.TrailEntity
 
 class HerTrailRepository(private val dao: HerTrailDao) {
-    // Observable sources of truth: UI updates automatically after every write.
     val trails = dao.observeTrails()
     val hikes = dao.observeHikes()
 

@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.hertrail.ui.theme.Cream
+import com.example.hertrail.ui.theme.Forest
+import com.example.hertrail.ui.theme.Sage
 
 @Composable
 fun SafetyScreen(viewModel: HerTrailViewModel) {

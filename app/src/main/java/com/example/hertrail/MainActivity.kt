@@ -38,6 +38,9 @@ import com.example.hertrail.ui.screens.TrailDetailScreen
 import com.example.hertrail.ui.screens.TrailFormScreen
 import com.example.hertrail.ui.screens.TrailsScreen
 import com.example.hertrail.ui.screens.WelcomeScreen
+import com.example.hertrail.ui.screens.WeatherScreen
+import com.example.hertrail.repository.WeatherRepository
+import com.example.hertrail.viewmodel.WeatherViewModel
 import com.example.hertrail.ui.theme.HerTrailTheme
 
 object Destinations {
@@ -49,6 +52,7 @@ object Destinations {
     const val HIKE_DETAIL = "hike/{id}"
     const val HIKE_FORM = "hike-form/{hikeId}/{trailId}"
     const val STATS = "stats"
+    const val WEATHER = "weather"
 
     fun trail(id: Long) = "trail/$id"
     fun trailForm(id: Long = -1L) = "trail-form/$id"
@@ -64,7 +68,7 @@ class MainActivity : ComponentActivity() {
             HerTrailTheme {
                 val vm: com.example.hertrail.viewmodel.HerTrailViewModel =
                     viewModel(factory = com.example.hertrail.viewmodel.HerTrailViewModel.Factory(app.repository))
-                HerTrailApp(vm)
+                HerTrailApp(vm, app.weatherRepository)
             }
         }
     }
@@ -72,13 +76,13 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HerTrailApp(vm: com.example.hertrail.viewmodel.HerTrailViewModel) {
+fun HerTrailApp(vm: com.example.hertrail.viewmodel.HerTrailViewModel, weatherRepository: WeatherRepository) {
     val nav = rememberNavController()
     val state by vm.uiState.collectAsStateWithLifecycle()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route ?: Destinations.WELCOME
     val isWelcome = route == Destinations.WELCOME
-    val isRoot = route in listOf(Destinations.TRAILS, Destinations.HIKES, Destinations.STATS)
+    val isRoot = route in listOf(Destinations.TRAILS, Destinations.HIKES, Destinations.STATS, Destinations.WEATHER)
 
     val title = when (route) {
         Destinations.TRAILS -> "Explore Trails"
@@ -88,6 +92,7 @@ fun HerTrailApp(vm: com.example.hertrail.viewmodel.HerTrailViewModel) {
         Destinations.HIKE_DETAIL -> "Hike Preparation"
         Destinations.HIKE_FORM -> "Hike Planner"
         Destinations.STATS -> "My Progress"
+        Destinations.WEATHER -> "Almaty Weather"
         else -> "HerTrail"
     }
 
@@ -105,14 +110,17 @@ fun HerTrailApp(vm: com.example.hertrail.viewmodel.HerTrailViewModel) {
                 val tabs = listOf(
                     Triple(Destinations.TRAILS, "🥾", "Trails"),
                     Triple(Destinations.HIKES, "🌸", "My Hikes"),
-                    Triple(Destinations.STATS, "📊", "Progress")
+                    Triple(Destinations.STATS, "📊", "Progress"),
+                    Triple(Destinations.WEATHER, "🌤️", "Weather")
                 )
                 NavigationBar {
                     tabs.forEach { (destination, symbol, label) ->
                         val selected = when (destination) {
                             Destinations.TRAILS -> route == Destinations.TRAILS || route.startsWith("trail/") || route.startsWith("trail-form/")
                             Destinations.HIKES -> route == Destinations.HIKES || route.startsWith("hike/") || route.startsWith("hike-form/")
-                            else -> route == Destinations.STATS
+                            Destinations.STATS -> route == Destinations.STATS
+                            Destinations.WEATHER -> route == Destinations.WEATHER
+                            else -> false
                         }
                         NavigationBarItem(
                             selected = selected,
@@ -230,6 +238,13 @@ fun HerTrailApp(vm: com.example.hertrail.viewmodel.HerTrailViewModel) {
                         state = state,
                         onOpenHike = { nav.navigate(Destinations.hike(it)) }
                     )
+                }
+                composable(Destinations.WEATHER) {
+                    val weatherVm: WeatherViewModel = viewModel(
+                        factory = WeatherViewModel.Factory(weatherRepository)
+                    )
+                    val weatherState by weatherVm.uiState.collectAsStateWithLifecycle()
+                    WeatherScreen(state = weatherState, onRefresh = weatherVm::refresh)
                 }
             }
         }
